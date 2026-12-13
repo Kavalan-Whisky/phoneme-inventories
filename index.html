@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界語言音位庫比較</title>
+<style>
+:root{--bg:#10141d;--card:#1a2130;--card2:#232e44;--ink:#e9eef8;--mut:#a2b1cc;--acc:#ffb454;--c1:#57c7ff;--c2:#ff8fb2;--line:#33415e;--good:#5fd68a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header,main,footer{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:22px}
+h1{margin:0 0 4px;font-size:1.65rem}
+.sub{color:var(--mut);margin:0}
+main{padding-bottom:26px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{margin:0 0 6px;font-size:1.2rem}
+.hint{color:var(--mut);font-size:.92rem;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--acc)}
+.stat span{color:var(--mut);font-size:.88rem}
+.bar-row{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;margin:5px 0;font-size:.92rem}
+.bar-track{background:rgba(255,255,255,.06);border-radius:7px;height:20px;display:flex;overflow:hidden}
+.bar-c{background:var(--c1);height:100%}
+.bar-v{background:var(--c2);height:100%}
+.bar-num{color:var(--mut);white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:.9rem;margin-top:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--acc);color:#1a1206;border-color:var(--acc);font-weight:700}
+input[type=search],select{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.95rem}
+label{color:var(--mut);font-size:.92rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.lang{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.lang h3{margin:0;font-size:1.12rem}
+.lang .en{color:var(--mut);font-weight:400;font-size:.92rem}
+.lang .fam{color:var(--mut);font-size:.88rem;margin:2px 0 8px}
+.counts{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+.counts span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.88rem}
+.counts b{color:var(--acc)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.badge{font-size:.8rem;border-radius:999px;padding:2px 9px;background:#2c3a58;color:#cfe2ff}
+.badge.tone{background:#5a3d12;color:#ffd9a0}
+.phon{font-family:"DejaVu Sans","Noto Sans","Segoe UI Symbol",sans-serif;font-size:1.02rem;line-height:1.9;word-break:break-all}
+.phon .lab{font-family:inherit;color:var(--mut);font-size:.85rem}
+.note{color:var(--mut);font-size:.88rem;margin:8px 0}
+.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;margin-right:6px;font-size:.9rem}
+.btn:hover{border-color:var(--acc)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp-box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.cmp-box h3{margin:0 0 8px;font-size:1.05rem}
+.sim{text-align:center;font-size:1.05rem;margin:12px 0}
+.sim b{color:var(--good);font-size:1.6rem}
+footer{padding-bottom:34px;color:var(--mut);font-size:.88rem}
+.empty{color:var(--mut);text-align:center;padding:20px}
+@media(max-width:640px){.cmp-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:86px 1fr 64px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌍 世界語言音位庫比較</h1>
+  <p class="sub">15 種語言的子音／母音音位清單、規模統計與兩兩比較：哪些音是共通的、哪些是某語言獨有的？</p>
+</header>
+<main>
+  <section aria-labelledby="hStats">
+    <h2 id="hStats">總覽統計</h2>
+    <p class="hint">音位（phoneme）＝能區別詞義的最小聲音單位。以下為簡化後的標準教科書音位庫（見頁尾說明）。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="hChart">
+    <h2 id="hChart">音位庫規模圖</h2>
+    <p class="hint">依總音位數由大到小排列。從羅托卡斯語的 11 個，到印地語、俄語的 40 個以上，差距驚人——但音位少不代表表達能力弱，通常會以音節結構、聲調或詞長來補償。</p>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--c1)"></span>子音</span>
+      <span><span class="sw" style="background:var(--c2)"></span>母音（音質數，不含長短對立的倍增）</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="hCompare">
+    <h2 id="hCompare">兩語言比較</h2>
+    <p class="hint">選兩種語言，查看共通音位與各自獨有的音位。注意：同一 IPA 符號在不同語言中的實際發音仍可能不同。</p>
+    <div class="controls">
+      <label for="selA">語言 A</label><select id="selA"></select>
+      <label for="selB">語言 B</label><select id="selB"></select>
+    </div>
+    <div class="sim" id="simOut"></div>
+    <div class="cmp-grid">
+      <div class="cmp-box"><h3>🤝 共通音位</h3><div class="phon" id="cmpShared"></div></div>
+      <div class="cmp-box"><h3 id="cmpOnlyATitle">僅 A 有</h3><div class="phon" id="cmpOnlyA"></div></div>
+      <div class="cmp-box"><h3 id="cmpOnlyBTitle">僅 B 有</h3><div class="phon" id="cmpOnlyB"></div></div>
+      <div class="cmp-box"><h3>📝 比較筆記</h3><div class="note" id="cmpNote"></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hLangs">
+    <h2 id="hLangs">語言清單與篩選</h2>
+    <div class="controls" id="featureChips" role="group" aria-label="特徵篩選"></div>
+    <div class="controls">
+      <label for="q">搜尋</label>
+      <input type="search" id="q" placeholder="語言名稱／語系…" autocomplete="off">
+      <label for="minVowels">母音至少</label>
+      <select id="minVowels">
+        <option value="0">不限</option><option value="5">5 個</option><option value="6">6 個</option>
+        <option value="8">8 個</option><option value="10">10 個</option>
+      </select>
+      <label for="sortBy">排序</label>
+      <select id="sortBy">
+        <option value="total-desc">總音位：多→少</option>
+        <option value="total-asc">總音位：少→多</option>
+        <option value="vowels-desc">母音數：多→少</option>
+        <option value="name">名稱</option>
+      </select>
+      <span id="resultCount" class="hint" style="margin:0"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="empty" id="emptyMsg" hidden>沒有符合條件的語言，請放寬篩選。</p>
+  </section>
+</main>
+<footer>
+  <p><strong>免責聲明：</strong>本站為教育／資訊用途的個人作品，非營利。音位庫為<strong>簡化版本</strong>，採用常見教科書／參考語法的標準分析；實際音位切分在學界常有不同主張（例如英語雙母音是否計入、華語 apical vowel 的處理、俄語顎化音是否獨立成音位等），且<strong>方言與個人之間差異很大</strong>（如西班牙語 θ 僅見於西班牙本土多數方言、韓語 ㅔ／ㅐ 在首爾年輕世代已合併）。母音數以音質計，長短對立另以特徵標示，未重複計數；聲調／重音屬超音段特徵，不計入音位總數。同一 IPA 符號在不同語言的實際音值不完全相同，「共通音位」僅指符號層面的對應。</p>
+</footer>
+<script>
+"use strict";
+/* 特徵定義 */
+var FEATURES=[
+ {id:"tones",zh:"有聲調"},
+ {id:"ejectives",zh:"有擠喉音"},
+ {id:"nasalVowels",zh:"有鼻化母音"},
+ {id:"vowelLength",zh:"母音長短對立"},
+ {id:"geminate",zh:"子音長短（促音）"},
+ {id:"aspiration",zh:"送氣對立"},
+ {id:"retroflex",zh:"有捲舌音"},
+ {id:"pharyngeal",zh:"有咽音／強調音"},
+ {id:"palatalization",zh:"顎化對立"},
+ {id:"pitchAccent",zh:"高低重音"}
+];
+/* 語言資料：c=子音音位, v=母音音質, tones=聲調數(0=無), features=特徵旗標 */
+var LANGS=[
+ {id:"mandarin",zh:"華語（國語）",en:"Mandarin",family:"漢藏語系 · 漢語",
+  c:["p","pʰ","t","tʰ","k","kʰ","ts","tsʰ","tʂ","tʂʰ","tɕ","tɕʰ","f","s","ʂ","ɕ","x","m","n","ŋ","l","ɻ"],
+  v:["i","y","u","a","o","ɤ"],tones:4,
+  features:{tones:true,aspiration:true,retroflex:true},
+  note:"四聲＋輕聲。/ŋ/ 只出現在音節尾；「資、知」等音節的母音為舌尖母音（apical vowel），此處不另計。送氣／不送氣是主要對立，清濁不對立。"},
+ {id:"hokkien",zh:"台語（臺灣閩南語）",en:"Taiwanese Hokkien",family:"漢藏語系 · 漢語閩語",
+  c:["p","pʰ","b","t","tʰ","k","kʰ","ɡ","ts","tsʰ","s","h","m","n","ŋ","l","ʔ"],
+  v:["i","e","a","o","ɔ","u"],tones:7,
+  features:{tones:true,nasalVowels:true,aspiration:true},
+  note:"七個聲調（本調），另有連讀變調。保留 -p、-t、-k、-ʔ 入聲韻尾與鼻化母音；有濁塞音 b、ɡ，與華語明顯不同。"},
+ {id:"cantonese",zh:"粵語（廣東話）",en:"Cantonese",family:"漢藏語系 · 漢語粵語",
+  c:["p","pʰ","t","tʰ","k","kʰ","kʷ","kʷʰ","ts","tsʰ","f","s","h","m","n","ŋ","l","w","j"],
+  v:["i","y","u","ɛ","œ","ɐ","ɔ","a"],tones:6,
+  features:{tones:true,aspiration:true,vowelLength:true},
+  note:"六個聲調（入聲另計則為九聲）。保留 -p、-t、-k 入聲與 -m 韻尾；a 與 ɐ 有長短對立；有圓唇前母音 y、œ。"},
+ {id:"english",zh:"英語",en:"English",family:"印歐語系 · 日耳曼語族",
+  c:["p","b","t","d","k","ɡ","tʃ","dʒ","f","v","θ","ð","s","z","ʃ","ʒ","h","m","n","ŋ","l","ɹ","w","j"],
+  v:["i","ɪ","ɛ","æ","ɑ","ɔ","ʊ","u","ʌ","ə"],tones:0,
+  features:{},
+  note:"以美式英語為準，母音僅計單母音（雙母音 aɪ、aʊ、ɔɪ 等未計）。齒間擦音 θ、ð 在世界語言中相當少見；/ŋ/ 不出現在詞首。"},
+ {id:"japanese",zh:"日語",en:"Japanese",family:"日本語系",
+  c:["p","b","t","d","k","ɡ","ts","tɕ","s","z","ɕ","h","ɸ","m","n","ɾ","w","j"],
+  v:["i","e","a","o","u"],tones:0,
+  features:{vowelLength:true,geminate:true,pitchAccent:true},
+  note:"五母音，但有長短對立與促音（子音長短），且以高低重音（pitch accent）區別詞義。/u/ 實際接近不圓唇的 [ɯ]；ん 的發音隨後接子音變化。"},
+ {id:"korean",zh:"韓語",en:"Korean",family:"韓語系",
+  c:["p","pʰ","p͈","t","tʰ","t͈","k","kʰ","k͈","tɕ","tɕʰ","tɕ͈","s","s͈","h","m","n","ŋ","l"],
+  v:["i","e","ɛ","a","o","ʌ","u","ɯ"],tones:0,
+  features:{aspiration:true,geminate:true},
+  note:"塞音／塞擦音有鬆、送氣、緊（喉部緊張，表中以 ͈ 標示，非擠喉音）三重對立。首爾年輕世代 e／ɛ 多已合併。"},
+ {id:"spanish",zh:"西班牙語",en:"Spanish",family:"印歐語系 · 羅曼語族",
+  c:["p","b","t","d","k","ɡ","tʃ","f","θ","s","x","m","n","ɲ","l","ʎ","ɾ","r"],
+  v:["i","e","a","o","u"],tones:0,
+  features:{},
+  note:"五母音系統的代表。θ 僅見於西班牙本土多數方言（拉美多讀 s）；ʎ 在多數方言已與 ʝ 合併；有閃音 ɾ 與顫音 r 的對立（pero／perro）。"},
+ {id:"french",zh:"法語",en:"French",family:"印歐語系 · 羅曼語族",
+  c:["p","b","t","d","k","ɡ","f","v","s","z","ʃ","ʒ","m","n","ɲ","ŋ","l","ʁ","j","ɥ","w"],
+  v:["i","y","u","e","ø","o","ɛ","œ","ɔ","a","ɑ","ɑ̃","ɛ̃","ɔ̃","œ̃"],tones:0,
+  features:{nasalVowels:true},
+  note:"母音豐富：11 個口母音（含 pâte 的 ɑ，許多口音已與 a 合併）＋4 個鼻化母音（œ̃ 在多數口音已與 ɛ̃ 合併）。有圓唇前母音 y、ø、œ 與小舌擦音 ʁ。"},
+ {id:"german",zh:"德語",en:"German",family:"印歐語系 · 日耳曼語族",
+  c:["p","b","t","d","k","ɡ","pf","ts","tʃ","f","v","s","z","ʃ","ç","x","h","m","n","ŋ","l","ʁ","j"],
+  v:["i","y","ɪ","ʏ","e","ø","ɛ","œ","a","o","ɔ","u","ʊ","ə"],tones:0,
+  features:{vowelLength:true},
+  note:"母音兼有音質與長短對立，且有圓唇前母音。ç（ich 的 ch）與 x（Bach 的 ch）多分析為同一音位的條件變體，此處分列以便比較。"},
+ {id:"russian",zh:"俄語",en:"Russian",family:"印歐語系 · 斯拉夫語族",
+  c:["p","pʲ","b","bʲ","t","tʲ","d","dʲ","k","kʲ","ɡ","ɡʲ","f","fʲ","v","vʲ","s","sʲ","z","zʲ","ʂ","ʐ","x","xʲ","ts","tɕ","ɕː","m","mʲ","n","nʲ","l","lʲ","r","rʲ","j"],
+  v:["i","ɨ","u","e","o","a"],tones:0,
+  features:{palatalization:true,retroflex:true,geminate:true},
+  note:"多數子音有「硬／軟」（顎化）成對對立，子音庫因此龐大。母音僅 6 個，非重讀母音會弱化。ʂ、ʐ 為捲舌（硬）擦音。"},
+ {id:"arabic",zh:"阿拉伯語",en:"Arabic (MSA)",family:"亞非語系 · 閃語族",
+  c:["b","t","d","tˤ","dˤ","k","q","ʔ","f","θ","ð","s","z","sˤ","ðˤ","ʃ","dʒ","x","ɣ","ħ","ʕ","h","m","n","l","r","w","j"],
+  v:["i","a","u"],tones:0,
+  features:{vowelLength:true,pharyngeal:true,geminate:true},
+  note:"現代標準阿拉伯語。僅 3 個母音音質（但有長短對立），子音卻有咽音 ħ、ʕ 與強調音（咽化）tˤ、dˤ、sˤ、ðˤ；無 p、v、ɡ（方言例外）。"},
+ {id:"hindi",zh:"印地語",en:"Hindi",family:"印歐語系 · 印度-雅利安語族",
+  c:["p","pʰ","b","bʰ","t","tʰ","d","dʰ","ʈ","ʈʰ","ɖ","ɖʰ","k","kʰ","ɡ","ɡʰ","tʃ","tʃʰ","dʒ","dʒʰ","f","s","ʃ","h","m","n","ɳ","l","ɾ","ɽ","w","j"],
+  v:["i","ɪ","e","ɛ","a","ə","ɔ","o","ʊ","u"],tones:0,
+  features:{aspiration:true,retroflex:true,vowelLength:true,nasalVowels:true,geminate:true},
+  note:"塞音五個部位 × 清／送氣／濁／濁送氣（氣聲）四重對立，是世界少見的豐富系統。x、ɣ、z、ʒ 等多見於外來詞，未計入。"},
+ {id:"georgian",zh:"喬治亞語",en:"Georgian",family:"南高加索語系",
+  c:["p","pʼ","b","t","tʼ","d","ts","tsʼ","dz","tʃ","tʃʼ","dʒ","k","kʼ","ɡ","qʼ","s","z","ʃ","ʒ","x","ɣ","h","m","n","l","r","v","j"],
+  v:["i","e","a","o","u"],tones:0,
+  features:{ejectives:true},
+  note:"高加索地區語言的代表：有完整的擠喉音（ejective）系列 pʼ、tʼ、tsʼ、tʃʼ、kʼ、qʼ。子音連綴極複雜（如詞首多子音串）。"},
+ {id:"hawaiian",zh:"夏威夷語",en:"Hawaiian",family:"南島語系 · 波里尼西亞語族",
+  c:["p","k","ʔ","h","m","n","l","w"],
+  v:["i","e","a","o","u"],tones:0,
+  features:{vowelLength:true},
+  note:"世界最小音位庫之一：僅 8 個子音（喉塞音 ʔ 是正式子音，如 Hawaiʻi），且音節必為開音節。母音有長短對立。"},
+ {id:"rotokas",zh:"羅托卡斯語",en:"Rotokas",family:"北布干維爾語系（巴布亞紐幾內亞）",
+  c:["p","t","k","b","d","ɡ"],
+  v:["i","e","a","o","u"],tones:0,
+  features:{vowelLength:true},
+  note:"常被引為世界音位最少的語言之一：6 子音＋5 母音共 11 個（母音另有長短對立）。沒有鼻音音位，相當罕見。"}
+];
+LANGS.forEach(function(l){l.total=l.c.length+l.v.length;});
+function byId(id){for(var i=0;i<LANGS.length;i++)if(LANGS[i].id===id)return LANGS[i];return null;}
+function featureZh(id){for(var i=0;i<FEATURES.length;i++)if(FEATURES[i].id===id)return FEATURES[i].zh;return id;}
+function compare(aId,bId){
+ var a=byId(aId),b=byId(bId);if(!a||!b)return null;
+ function split(xs,ys){
+  var shared=xs.filter(function(x){return ys.indexOf(x)>=0;});
+  var onlyX=xs.filter(function(x){return ys.indexOf(x)<0;});
+  var onlyY=ys.filter(function(y){return xs.indexOf(y)<0;});
+  return {shared:shared,onlyA:onlyX,onlyB:onlyY};
+ }
+ var cs=split(a.c,b.c),vs=split(a.v,b.v);
+ var union=a.total+b.total-(cs.shared.length+vs.shared.length);
+ var inter=cs.shared.length+vs.shared.length;
+ return {a:a,b:b,consonants:cs,vowels:vs,
+  sharedCount:inter,unionCount:union,
+  jaccard:union?inter/union:1};
+}
+function filterLangs(criteria){
+ criteria=criteria||{};
+ var feats=criteria.features||[],minV=criteria.minVowels||0,q=(criteria.query||"").trim().toLowerCase();
+ return LANGS.filter(function(l){
+  for(var i=0;i<feats.length;i++)if(!l.features[feats[i]])return false;
+  if(l.v.length<minV)return false;
+  if(q&&(l.zh+" "+l.en+" "+l.family).toLowerCase().indexOf(q)<0)return false;
+  return true;
+ });
+}
+function sortLangs(list,mode){
+ var arr=list.slice();
+ if(mode==="total-asc")arr.sort(function(a,b){return a.total-b.total;});
+ else if(mode==="vowels-desc")arr.sort(function(a,b){return b.v.length-a.v.length||b.total-a.total;});
+ else if(mode==="name")arr.sort(function(a,b){return a.zh<b.zh?-1:1;});
+ else arr.sort(function(a,b){return b.total-a.total;});
+ return arr;
+}
+function stats(){
+ var totals=LANGS.map(function(l){return l.total;});
+ var sum=totals.reduce(function(s,x){return s+x;},0);
+ var maxL=LANGS.reduce(function(m,l){return l.total>m.total?l:m;},LANGS[0]);
+ var minL=LANGS.reduce(function(m,l){return l.total<m.total?l:m;},LANGS[0]);
+ return {count:LANGS.length,avgTotal:sum/LANGS.length,
+  avgC:LANGS.reduce(function(s,l){return s+l.c.length;},0)/LANGS.length,
+  avgV:LANGS.reduce(function(s,l){return s+l.v.length;},0)/LANGS.length,
+  max:maxL,min:minL,
+  toneLangs:LANGS.filter(function(l){return l.tones>0;}).length};
+}
+/* ================= UI ================= */
+function $(id){return document.getElementById(id);}
+var activeFeatures={};
+function renderStats(){
+ var s=stats();
+ $("stats").innerHTML=
+  '<div class="stat"><b>'+s.count+'</b><span>語言</span></div>'+
+  '<div class="stat"><b>'+s.avgTotal.toFixed(1)+'</b><span>平均總音位</span></div>'+
+  '<div class="stat"><b>'+s.avgC.toFixed(1)+' / '+s.avgV.toFixed(1)+'</b><span>平均子音 / 母音</span></div>'+
+  '<div class="stat"><b>'+s.max.zh.split("（")[0]+' '+s.max.total+'</b><span>音位最多</span></div>'+
+  '<div class="stat"><b>'+s.min.zh.split("（")[0]+' '+s.min.total+'</b><span>音位最少</span></div>'+
+  '<div class="stat"><b>'+s.toneLangs+'</b><span>聲調語言</span></div>';
+}
+function renderChart(){
+ var sorted=sortLangs(LANGS,"total-desc"),max=sorted[0].total;
+ $("chart").innerHTML=sorted.map(function(l){
+  return '<div class="bar-row"><span>'+l.zh.split("（")[0]+'</span>'+
+   '<div class="bar-track"><div class="bar-c" style="width:'+(l.c.length/max*100)+'%"></div>'+
+   '<div class="bar-v" style="width:'+(l.v.length/max*100)+'%"></div></div>'+
+   '<span class="bar-num">'+l.c.length+' + '+l.v.length+' = '+l.total+'</span></div>';
+ }).join("");
+}
+function badges(l){
+ var out="";
+ if(l.tones>0)out+='<span class="badge tone">'+l.tones+' 個聲調</span>';
+ Object.keys(l.features).forEach(function(f){
+  if(f!=="tones")out+='<span class="badge">'+featureZh(f)+'</span>';
+ });
+ return out;
+}
+function renderCards(){
+ var feats=Object.keys(activeFeatures).filter(function(f){return activeFeatures[f];});
+ var list=sortLangs(filterLangs({features:feats,minVowels:parseInt($("minVowels").value,10)||0,query:$("q").value}),$("sortBy").value);
+ $("resultCount").textContent="顯示 "+list.length+" / "+LANGS.length+" 種語言";
+ $("emptyMsg").hidden=list.length>0;
+ $("cards").innerHTML=list.map(function(l){
+  return '<article class="lang"><h3>'+l.zh+' <span class="en">'+l.en+'</span></h3>'+
+   '<p class="fam">'+l.family+'</p>'+
+   '<div class="counts"><span>子音 <b>'+l.c.length+'</b></span><span>母音 <b>'+l.v.length+'</b></span><span>總計 <b>'+l.total+'</b></span>'+
+   (l.tones?'<span>聲調 <b>'+l.tones+'</b></span>':'')+'</div>'+
+   '<div class="badges">'+badges(l)+'</div>'+
+   '<div class="phon"><span class="lab">子音：</span>'+l.c.join(" ")+'</div>'+
+   '<div class="phon"><span class="lab">母音：</span>'+l.v.join(" ")+'</div>'+
+   '<p class="note">'+l.note+'</p>'+
+   '<button class="btn" data-seta="'+l.id+'">設為比較 A</button>'+
+   '<button class="btn" data-setb="'+l.id+'">設為比較 B</button></article>';
+ }).join("");
+}
+function renderCompare(){
+ var r=compare($("selA").value,$("selB").value);if(!r)return;
+ $("simOut").innerHTML=r.a.zh+" × "+r.b.zh+"：共通 <b>"+r.sharedCount+"</b> 個音位，Jaccard 相似度 <b>"+Math.round(r.jaccard*100)+"%</b>（共通 ÷ 聯集 "+r.unionCount+"）";
+ function fmt(cs,vs){
+  return '<span class="lab">子音（'+cs.length+'）：</span>'+(cs.join(" ")||"—")+
+         '<br><span class="lab">母音（'+vs.length+'）：</span>'+(vs.join(" ")||"—");
+ }
+ $("cmpShared").innerHTML=fmt(r.consonants.shared,r.vowels.shared);
+ $("cmpOnlyATitle").textContent="僅 "+r.a.zh.split("（")[0]+" 有";
+ $("cmpOnlyBTitle").textContent="僅 "+r.b.zh.split("（")[0]+" 有";
+ $("cmpOnlyA").innerHTML=fmt(r.consonants.onlyA,r.vowels.onlyA);
+ $("cmpOnlyB").innerHTML=fmt(r.consonants.onlyB,r.vowels.onlyB);
+ var notes=[];
+ notes.push(r.a.zh+"："+r.a.c.length+" 子音＋"+r.a.v.length+" 母音"+(r.a.tones?"，"+r.a.tones+" 個聲調":"，無聲調")+"。");
+ notes.push(r.b.zh+"："+r.b.c.length+" 子音＋"+r.b.v.length+" 母音"+(r.b.tones?"，"+r.b.tones+" 個聲調":"，無聲調")+"。");
+ if(r.consonants.onlyA.length===0&&r.vowels.onlyA.length===0)notes.push(r.a.zh+"的音位全部包含在"+r.b.zh+"之中（符號層面）。");
+ if(r.consonants.onlyB.length===0&&r.vowels.onlyB.length===0)notes.push(r.b.zh+"的音位全部包含在"+r.a.zh+"之中（符號層面）。");
+ notes.push("提醒：同符號不代表發音完全相同，聲調、音節結構與音位分布規則也未納入相似度。");
+ $("cmpNote").innerHTML=notes.join("<br>");
+}
+function init(){
+ renderStats();renderChart();
+ var opts=LANGS.map(function(l){return '<option value="'+l.id+'">'+l.zh+'</option>';}).join("");
+ $("selA").innerHTML=opts;$("selB").innerHTML=opts;
+ $("selA").value="mandarin";$("selB").value="hokkien";
+ renderCompare();
+ $("featureChips").innerHTML=FEATURES.map(function(f){
+  return '<button class="chip" data-feature="'+f.id+'" aria-pressed="false">'+f.zh+'</button>';
+ }).join("");
+ renderCards();
+ $("featureChips").addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-feature]"):null;if(!b)return;
+  var f=b.dataset.feature;activeFeatures[f]=!activeFeatures[f];
+  b.setAttribute("aria-pressed",!!activeFeatures[f]);renderCards();
+ });
+ ["q","minVowels","sortBy"].forEach(function(id){
+  $(id).addEventListener("input",renderCards);$(id).addEventListener("change",renderCards);
+ });
+ $("selA").addEventListener("change",renderCompare);
+ $("selB").addEventListener("change",renderCompare);
+ $("cards").addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest("[data-seta]"):null;
+  var b=ev.target.closest?ev.target.closest("[data-setb]"):null;
+  if(a){$("selA").value=a.dataset.seta;renderCompare();$("hCompare").scrollIntoView({behavior:"smooth"});}
+  if(b){$("selB").value=b.dataset.setb;renderCompare();$("hCompare").scrollIntoView({behavior:"smooth"});}
+ });
+}
+init();
+window.__app={LANGS:LANGS,FEATURES:FEATURES,byId:byId,compare:compare,filterLangs:filterLangs,
+ sortLangs:sortLangs,stats:stats,featureZh:featureZh};
+</script>
+</body>
+</html>
